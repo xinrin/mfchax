@@ -1,0 +1,18 @@
+function(check name ini expected)
+    set(dir "${ROOT}/${name}")
+    file(MAKE_DIRECTORY "${dir}")
+    file(COPY "${HOOK}" DESTINATION "${dir}")
+    if(NOT ini STREQUAL "MISSING")
+        file(WRITE "${dir}/mfchax.ini" "[Patches]\n${ini}\n")
+    endif()
+    execute_process(COMMAND "${LOADER}" "${dir}/mfchax.dll" ${ARGN}
+        RESULT_VARIABLE result ERROR_VARIABLE log TIMEOUT 10)
+    if(NOT result STREQUAL "0" OR NOT log MATCHES "${expected}")
+        message(FATAL_ERROR "${name}: exit=${result}; stderr=${log}")
+    endif()
+endfunction()
+
+check(no_ini "MISSING" "mfchax.ini is missing; patches are disabled")
+check(disabled "FreezeTimer=0\nTileIndices=0" "All patches are disabled")
+check(malformed "FreezeTimer=10\nTileIndices=on" "FreezeTimer must be 0 or 1; disabled")
+check(wrong_build "FreezeTimer=1\nTileIndices=1" "no patches installed" "${FIXTURE}")

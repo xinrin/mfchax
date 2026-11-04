@@ -1,0 +1,871 @@
+{
+  "dll_sha256": "5b40ed08f233c92656ec519bf533d8be82423e3264a1f8c4ef959dfe2733bb88",
+  "timestamp": 1755663157,
+  "entrypoint": 12383183,
+  "image_size": 69652480,
+  "targets": {
+    "gutil": {
+      "rva": 5127888,
+      "export": "?gutil_timer_countdown@@YAEIIPAI@Z",
+      "prefix": "558BEC83EC0CA190",
+      "callers": [
+        3228259,
+        3267272,
+        3278509,
+        3604768,
+        3624272,
+        3672920,
+        3684992,
+        3689944,
+        3775512,
+        4184496,
+        4801816,
+        4869820,
+        4873727,
+        4902613,
+        4955800,
+        4991414,
+        5022384,
+        5055216,
+        5188880,
+        8804288,
+        8808285,
+        8829832,
+        8837640,
+        8844592,
+        8849880,
+        8857826,
+        8871282,
+        8879016,
+        8883448,
+        8886472,
+        8899176,
+        8921128,
+        8936632,
+        8941648,
+        8954048,
+        8960616,
+        8989666,
+        9020104,
+        9042160,
+        9058240,
+        9069360,
+        9597738,
+        10417883
+      ]
+    },
+    "iccard": {
+      "rva": 3315872,
+      "export": "?ic_card_timer_countdown@@YAEIIPAI@Z",
+      "prefix": "558BEC8B4510508B",
+      "callers": [
+        3302744,
+        3308056,
+        3347391,
+        3350815
+      ]
+    },
+    "float": {
+      "rva": 5128224,
+      "export": "?gutil_timer_countdown_f@@YAEIMPAM@Z",
+      "prefix": "558BEC83EC30A190",
+      "callers": [
+        4916448
+      ]
+    }
+  },
+  "menus": [
+    {
+      "function": "sub_104A4E80",
+      "screen": "payment/game mode selection",
+      "evidence": "existing no-time professional branch; preserves manual confirmation",
+      "start_rva": 4869760,
+      "end_rva": 4869936,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 4869815,
+          "return_rva": 4869820,
+          "file_offset": 4866743,
+          "bytes": "E814F00300"
+        }
+      ]
+    },
+    {
+      "function": "sub_104C2980",
+      "screen": "simple lobby menus",
+      "evidence": "existing professional bypass; returns false without global clock change",
+      "start_rva": 4991360,
+      "end_rva": 4991488,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 4991409,
+          "return_rva": 4991414,
+          "file_offset": 4988337,
+          "bytes": "E81A150200"
+        }
+      ]
+    },
+    {
+      "function": "sub_1086BB40",
+      "screen": "battle contents selection",
+      "evidence": "native timer-disabled flag/special-version bypass",
+      "start_rva": 8829760,
+      "end_rva": 8829984,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 8829827,
+          "return_rva": 8829832,
+          "file_offset": 8826755,
+          "bytes": "E84883C7FF"
+        }
+      ]
+    },
+    {
+      "function": "sub_10872890",
+      "screen": "one-day pass selection",
+      "evidence": "native professional bypass after display call",
+      "start_rva": 8857744,
+      "end_rva": 8857856,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 8857821,
+          "return_rva": 8857826,
+          "file_offset": 8854749,
+          "bytes": "E8EE15C7FF"
+        }
+      ]
+    },
+    {
+      "function": "sub_10875D20",
+      "screen": "VIP selection",
+      "evidence": "native professional bypass after display call",
+      "start_rva": 8871200,
+      "end_rva": 8871312,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 8871277,
+          "return_rva": 8871282,
+          "file_offset": 8868205,
+          "bytes": "E85EE1C6FF"
+        }
+      ]
+    },
+    {
+      "function": "sub_108709B0",
+      "screen": "battle_kakera_double",
+      "evidence": "Only countdown + timer display; manual input in sub_108705B0",
+      "start_rva": 8849840,
+      "end_rva": 8850048,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 8849875,
+          "return_rva": 8849880,
+          "file_offset": 8846803,
+          "bytes": "E8F834C7FF"
+        }
+      ]
+    },
+    {
+      "function": "sub_10877B80",
+      "screen": "battle_vspro_vote2019ver",
+      "evidence": "Only countdown + timer display; manual input in sub_10877610",
+      "start_rva": 8878976,
+      "end_rva": 8879184,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 8879011,
+          "return_rva": 8879016,
+          "file_offset": 8875939,
+          "bytes": "E828C3C6FF"
+        }
+      ]
+    },
+    {
+      "function": "sub_108798A0",
+      "screen": "cpu_campaign_select",
+      "evidence": "Only countdown + timer display; manual input in sub_108796F0",
+      "start_rva": 8886432,
+      "end_rva": 8886544,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 8886467,
+          "return_rva": 8886472,
+          "file_offset": 8883395,
+          "bytes": "E808A6C6FF"
+        }
+      ]
+    },
+    {
+      "function": "sub_1087CA40",
+      "screen": "entry_comeback_free_intro",
+      "evidence": "Only countdown + timer display; manual input in sub_1087C880",
+      "start_rva": 8899136,
+      "end_rva": 8899248,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 8899171,
+          "return_rva": 8899176,
+          "file_offset": 8896099,
+          "bytes": "E86874C6FF"
+        }
+      ]
+    },
+    {
+      "function": "sub_10882000",
+      "screen": "entry_invite_use",
+      "evidence": "Only countdown + timer display; manual input in sub_10881E30",
+      "start_rva": 8921088,
+      "end_rva": 8921200,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 8921123,
+          "return_rva": 8921128,
+          "file_offset": 8918051,
+          "bytes": "E8A81EC6FF"
+        }
+      ]
+    },
+    {
+      "function": "sub_10885C90",
+      "screen": "entry_league_transfer",
+      "evidence": "Only countdown + timer display; manual input in sub_10885820",
+      "start_rva": 8936592,
+      "end_rva": 8936784,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 8936627,
+          "return_rva": 8936632,
+          "file_offset": 8933555,
+          "bytes": "E818E2C5FF"
+        }
+      ]
+    },
+    {
+      "function": "sub_10887030",
+      "screen": "mleague_teambattle_teamselect",
+      "evidence": "Only countdown + timer display; manual input in sub_10886A30",
+      "start_rva": 8941616,
+      "end_rva": 8941712,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 8941643,
+          "return_rva": 8941648,
+          "file_offset": 8938571,
+          "bytes": "E880CEC5FF"
+        }
+      ]
+    },
+    {
+      "function": "sub_1088A0A0",
+      "screen": "entry_party_entry_guide",
+      "evidence": "Only countdown + timer display; manual input in sub_108895A0",
+      "start_rva": 8954016,
+      "end_rva": 8954112,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 8954043,
+          "return_rva": 8954048,
+          "file_offset": 8950971,
+          "bytes": "E8109EC5FF"
+        }
+      ]
+    },
+    {
+      "function": "sub_1088BA40",
+      "screen": "entry_pro_kakutei_entry",
+      "evidence": "Only countdown + timer display; manual input in sub_1088B0F0",
+      "start_rva": 8960576,
+      "end_rva": 8960688,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 8960611,
+          "return_rva": 8960616,
+          "file_offset": 8957539,
+          "bytes": "E86884C5FF"
+        }
+      ]
+    },
+    {
+      "function": "sub_10892BB0",
+      "screen": "entry_select_entry_type",
+      "evidence": "Only countdown + timer display; manual input in sub_10892320",
+      "start_rva": 8989616,
+      "end_rva": 8989792,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 8989661,
+          "return_rva": 8989666,
+          "file_offset": 8986589,
+          "bytes": "E8EE12C5FF"
+        }
+      ]
+    },
+    {
+      "function": "sub_1089F8D0",
+      "screen": "entry_versus_pro_entry",
+      "evidence": "Only countdown + timer display; manual input in sub_1089ED10",
+      "start_rva": 9042128,
+      "end_rva": 9042224,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 9042155,
+          "return_rva": 9042160,
+          "file_offset": 9039083,
+          "bytes": "E8E045C4FF"
+        }
+      ]
+    },
+    {
+      "function": "sub_1086D9E0",
+      "screen": "Battle contents start/selection",
+      "evidence": "Manual touch and AFP mouse handling in sub_1086D600; pure helper reached through sub_1086DAC0.",
+      "start_rva": 8837600,
+      "end_rva": 8837792,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 8837635,
+          "return_rva": 8837640,
+          "file_offset": 8834563,
+          "bytes": "E8C864C7FF"
+        }
+      ]
+    },
+    {
+      "function": "sub_1086F510",
+      "screen": "HG slot details",
+      "evidence": "Manual touch in sub_1086F2E0; pure helper through sub_1086F5D0.",
+      "start_rva": 8844560,
+      "end_rva": 8844720,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 8844587,
+          "return_rva": 8844592,
+          "file_offset": 8841515,
+          "bytes": "E8A049C7FF"
+        }
+      ]
+    },
+    {
+      "function": "sub_10878CD0",
+      "screen": "W-up chance details",
+      "evidence": "Manual touch in sub_10878990; pure helper through sub_10878DB0.",
+      "start_rva": 8883408,
+      "end_rva": 8883600,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 8883443,
+          "return_rva": 8883448,
+          "file_offset": 8880371,
+          "bytes": "E8D8B1C6FF"
+        }
+      ]
+    },
+    {
+      "function": "sub_1089A2A0",
+      "screen": "Entry shop and CustomOshi customization",
+      "evidence": "Only countdown/display; callers sub_10895B40 shop and sub_10897DA0 customization handle close/release/replay buttons.",
+      "start_rva": 9020064,
+      "end_rva": 9020176,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 9020099,
+          "return_rva": 9020104,
+          "file_offset": 9017027,
+          "bytes": "E8089CC4FF"
+        }
+      ]
+    },
+    {
+      "function": "sub_108A37A0",
+      "screen": "Vote professional after stamp rally",
+      "evidence": "Manual touch and source assertions in parent sub_108A3050 (playclt/entry_votepro_after_stamp_rally).",
+      "start_rva": 9058208,
+      "end_rva": 9058304,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 9058235,
+          "return_rva": 9058240,
+          "file_offset": 9055163,
+          "bytes": "E81007C4FF"
+        }
+      ]
+    },
+    {
+      "function": "sub_108A6310",
+      "screen": "Kakera campaign details",
+      "evidence": "Manual touch in sub_108A6070; pure helper through sub_108A63D0.",
+      "start_rva": 9069328,
+      "end_rva": 9069488,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 9069355,
+          "return_rva": 9069360,
+          "file_offset": 9066283,
+          "bytes": "E8A0DBC3FF"
+        }
+      ]
+    },
+    {
+      "function": "sub_10865770",
+      "screen": "After-entry guest selection",
+      "evidence": "Countdown starts at60s when AFP start_time event arrives; parent sub_10865220 and sub_10865590 preserve manual answer handling. Do not replace whole function; it also starts timer.",
+      "start_rva": 8804208,
+      "end_rva": 8804352,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 8804283,
+          "return_rva": 8804288,
+          "file_offset": 8801211,
+          "bytes": "E810E7C7FF"
+        }
+      ]
+    },
+    {
+      "function": "sub_10927220",
+      "screen": "Professional test entry/payment",
+      "evidence": "Only freeze the countdown call; preserve input/credit handling. Restrict to durations>=10s. DO NOT whitelist sub_109273E0: its 1-second timer is the post-confirmation transition.",
+      "start_rva": 9597472,
+      "end_rva": 9597920,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 9597733,
+          "return_rva": 9597738,
+          "file_offset": 9594661,
+          "bytes": "E8A6CBBBFF"
+        }
+      ]
+    },
+    {
+      "function": "sub_10370100",
+      "screen": "Collaboration entry selection",
+      "evidence": "sub_1036F1F0 handles touch input and /rep/collabo_common_entry/select_start; timeout path separate",
+      "start_rva": 3604736,
+      "end_rva": 3604832,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 3604763,
+          "return_rva": 3604768,
+          "file_offset": 3601691,
+          "bytes": "E8B03D1700"
+        }
+      ]
+    },
+    {
+      "function": "sub_10374D30",
+      "screen": "Juggler change selection",
+      "evidence": "sub_103748A0 handles touch/mouse input and /rep/juggler_change/timeout",
+      "start_rva": 3624240,
+      "end_rva": 3624336,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 3624267,
+          "return_rva": 3624272,
+          "file_offset": 3621195,
+          "bytes": "E880F11600"
+        }
+      ]
+    },
+    {
+      "function": "sub_10380B30",
+      "screen": "Saki rematch/payment selection",
+      "evidence": "sub_1037FED0 handles touch input, selection status and PASELI payment state; display countdown helper only",
+      "start_rva": 3672880,
+      "end_rva": 3672992,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 3672915,
+          "return_rva": 3672920,
+          "file_offset": 3669843,
+          "bytes": "E878331600"
+        }
+      ]
+    },
+    {
+      "function": "sub_10383A60",
+      "screen": "Saki entry/table selection",
+      "evidence": "sub_10383150 handles touch input and rep/saki_entry/sanma_entry; timer helper separate",
+      "start_rva": 3684960,
+      "end_rva": 3685056,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 3684987,
+          "return_rva": 3684992,
+          "file_offset": 3681915,
+          "bytes": "E850041600"
+        }
+      ]
+    },
+    {
+      "function": "sub_10384DB0",
+      "screen": "Saki premium challenge selection",
+      "evidence": "sub_103840F0 handles touch input, select_status and PASELI payment state; countdown helper only",
+      "start_rva": 3689904,
+      "end_rva": 3690016,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 3689939,
+          "return_rva": 3689944,
+          "file_offset": 3686867,
+          "bytes": "E8F8F01500"
+        }
+      ]
+    },
+    {
+      "function": "sub_10399BF0",
+      "screen": "Akagi portal selection",
+      "evidence": "sub_10399810 processes touch selection and premium/credit entry; helper only countdown/display",
+      "start_rva": 3775472,
+      "end_rva": 3775584,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 3775507,
+          "return_rva": 3775512,
+          "file_offset": 3772435,
+          "bytes": "E8B8A21400"
+        }
+      ]
+    },
+    {
+      "function": "sub_103FD990",
+      "screen": "Crows character selection",
+      "evidence": "sub_103FD430 processes touch trigger and rep/crows_character_select/push_yes",
+      "start_rva": 4184464,
+      "end_rva": 4184560,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 4184491,
+          "return_rva": 4184496,
+          "file_offset": 4181419,
+          "bytes": "E820650E00"
+        }
+      ]
+    },
+    {
+      "function": "sub_104944F0",
+      "screen": "Present campaign reward selection",
+      "evidence": "sub_104930C0/sub_10493700 process touch-trigger selections, is_select, /rep/present_campaign_select/start_time and select_get",
+      "start_rva": 4801776,
+      "end_rva": 4801968,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 4801811,
+          "return_rva": 4801816,
+          "file_offset": 4798739,
+          "bytes": "E8B8F90400"
+        }
+      ]
+    },
+    {
+      "function": "sub_104A5DE0",
+      "screen": "Simple lobby selection interface",
+      "evidence": "sub_104A5B60 reads touch trigger and /rep/simple_select/select or /force; native file lobby-menu-select-interface",
+      "start_rva": 4873696,
+      "end_rva": 4873792,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 4873722,
+          "return_rva": 4873727,
+          "file_offset": 4870650,
+          "bytes": "E8D1E00300"
+        }
+      ]
+    },
+    {
+      "function": "sub_104B9E70",
+      "screen": "Invite/input-code choice",
+      "evidence": "sub_104B9CA0 processes touch-trigger input; adjacent initialization identifies entryclt/invite_inputcode_select.acpp",
+      "start_rva": 4955760,
+      "end_rva": 4955872,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 4955795,
+          "return_rva": 4955800,
+          "file_offset": 4952723,
+          "bytes": "E838A00200"
+        }
+      ]
+    },
+    {
+      "function": "sub_104CA290",
+      "screen": "Lobby vote-code selection",
+      "evidence": "sub_104C9EE0 processes touch-trigger input; adjacent initialization identifies lobby-vote2014-code.acpp",
+      "start_rva": 5022352,
+      "end_rva": 5022448,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 5022379,
+          "return_rva": 5022384,
+          "file_offset": 5019307,
+          "bytes": "E8209C0100"
+        }
+      ]
+    },
+    {
+      "function": "sub_104D22D0",
+      "screen": "Shop registration selection",
+      "evidence": "sub_104D2140 handles /rep/selshop_register/sel_button; file shop_registration_new.acpp",
+      "start_rva": 5055184,
+      "end_rva": 5055280,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 5055211,
+          "return_rva": 5055216,
+          "file_offset": 5052139,
+          "bytes": "E8E01B0100"
+        }
+      ]
+    },
+    {
+      "function": "sub_104F2CF0",
+      "screen": "Manual input-code form",
+      "evidence": "called by gutil_input_code_step, file gutil_input_code.cpp; visible integer countdown helper",
+      "start_rva": 5188848,
+      "end_rva": 5188960,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 5188875,
+          "return_rva": 5188880,
+          "file_offset": 5185803,
+          "bytes": "E8C011FFFF"
+        }
+      ]
+    },
+    {
+      "function": "sub_104B03C0",
+      "screen": "Shop registration/change Yes-No confirmation",
+      "evidence": "state1 checks manualYes/No via sub104B18D0/sub104B1840, then only float countdown expiry sets exitcode2; animations/fade counters elsewhere remain active",
+      "start_rva": 4916160,
+      "end_rva": 4916784,
+      "calls": [
+        {
+          "target": "float",
+          "call_rva": 4916443,
+          "return_rva": 4916448,
+          "file_offset": 4913371,
+          "bytes": "E8403B0300"
+        }
+      ]
+    },
+    {
+      "function": "sub_1031D3C0",
+      "screen": "name_registration",
+      "evidence": "manual-touch name entry and confirm; final timeout branch is independent; needs outremaining=duration",
+      "start_rva": 3265472,
+      "end_rva": 3267360,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 3267267,
+          "return_rva": 3267272,
+          "file_offset": 3264195,
+          "bytes": "E808641C00"
+        }
+      ]
+    },
+    {
+      "function": "?area_registration_step@@YAHPAUT_AREA_REGISTRATION@@@Z",
+      "screen": "area_registration",
+      "evidence": "visible region-selection clock; manual area buttons remain",
+      "start_rva": 3228016,
+      "end_rva": 3229408,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 3228254,
+          "return_rva": 3228259,
+          "file_offset": 3225182,
+          "bytes": "E86DFC1C00"
+        }
+      ]
+    },
+    {
+      "function": "sub_103204D0",
+      "screen": "area_change confirmation",
+      "evidence": "countdown inside selection state2 only",
+      "start_rva": 3278032,
+      "end_rva": 3279248,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 3278504,
+          "return_rva": 3278509,
+          "file_offset": 3275432,
+          "bytes": "E823381C00"
+        }
+      ]
+    },
+    {
+      "function": "sub_10326480",
+      "screen": "ic_card_client_secretcode (PIN variant)",
+      "evidence": "visible manual PIN state2; display and input step calls adjacent",
+      "start_rva": 3302528,
+      "end_rva": 3302976,
+      "calls": [
+        {
+          "target": "iccard",
+          "call_rva": 3302739,
+          "return_rva": 3302744,
+          "file_offset": 3299667,
+          "bytes": "E848330000"
+        }
+      ]
+    },
+    {
+      "function": "sub_10327940",
+      "screen": "ic_card_client_secretcode (PIN variant)",
+      "evidence": "parallel PIN layout visible manual input state2",
+      "start_rva": 3307840,
+      "end_rva": 3308288,
+      "calls": [
+        {
+          "target": "iccard",
+          "call_rva": 3308051,
+          "return_rva": 3308056,
+          "file_offset": 3304979,
+          "bytes": "E8881E0000"
+        }
+      ]
+    },
+    {
+      "function": "sub_10331350",
+      "screen": "card_entry_confirm_card/inherit",
+      "evidence": "explicit /rep/confirm_inherit/timeout with manual confirmation in samefunction",
+      "start_rva": 3347280,
+      "end_rva": 3347728,
+      "calls": [
+        {
+          "target": "iccard",
+          "call_rva": 3347386,
+          "return_rva": 3347391,
+          "file_offset": 3344314,
+          "bytes": "E8E184FFFF"
+        }
+      ]
+    },
+    {
+      "function": "sub_103320B0",
+      "screen": "card_entry_confirm_play",
+      "evidence": "explicit /rep/confirm_play/timeout with manual confirmation in samefunction",
+      "start_rva": 3350704,
+      "end_rva": 3351152,
+      "calls": [
+        {
+          "target": "iccard",
+          "call_rva": 3350810,
+          "return_rva": 3350815,
+          "file_offset": 3347738,
+          "bytes": "E88177FFFF"
+        }
+      ]
+    },
+    {
+      "function": "sub_10866740",
+      "screen": "Guest confirmation",
+      "evidence": "Manual input requires remaining<59; policy lets original countdown progress to duration-3 before clamping",
+      "start_rva": 8808256,
+      "end_rva": 8808304,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 8808280,
+          "return_rva": 8808285,
+          "file_offset": 8805208,
+          "bytes": "E873D7C7FF"
+        }
+      ]
+    },
+    {
+      "function": "sub_104ACE90",
+      "screen": "Game-mode payment confirmation",
+      "evidence": "entryclt_pay_mode_select_main -> sub_104AAF70 -> sub_104ACE90. Timer initialized to 15 seconds; professional/special-event/KAC modes bypass the timeout while manual input is handled separately.",
+      "start_rva": 4902544,
+      "end_rva": 4902640,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 4902608,
+          "return_rva": 4902613,
+          "file_offset": 4899536,
+          "bytes": "E8FB6F0300"
+        }
+      ]
+    },
+    {
+      "function": "sub_109EF5C0",
+      "screen": "PASELI entry standard/premium/credit selection and manual follow-up",
+      "evidence": "paseliclt_common_window_entry_init sets window kind PASELI_TYPE_ENTRY=0 at W+0xAC and initial duration 30 seconds. Interactive states 0 and 1 call this countdown helper before checking button results; the helper displays the remaining seconds from W+0x50. Other PASELI window kinds and payment wait states keep native timing.",
+      "start_rva": 10417600,
+      "end_rva": 10418016,
+      "calls": [
+        {
+          "target": "gutil",
+          "call_rva": 10417878,
+          "return_rva": 10417883,
+          "file_offset": 10414806,
+          "bytes": "E8F547AFFF",
+          "paseli_entry_arguments": "8B450883C050508B4D088B515C528B45088B485451"
+        }
+      ]
+    }
+  ],
+  "afp_lobby": {
+    "screen": "Main league and ranked mode selection",
+    "evidence": "entryclt/lobby-menu.acpp sets /rep/lobby/timer_stop to 1 during initialization and to 0 on entry to the mode-selection state. In afp_extreme-lobby/lobby.afp sprite 440, count_down checks timer_stop before advancing elapsed time or calling set_timeout. Manual selection uses separate event handlers.",
+    "setter_rva": 5016240,
+    "setter_prefix": "558BEC83EC08",
+    "resume_return_rva": 5003312,
+    "resume_file_offset": 5000229,
+    "resume_bytes": "6A008B450850E880320000"
+  },
+  "record_viewer": {
+    "screen": "Post-game player statistics viewer, including today's results",
+    "evidence": "after_my_data.cpp sub_10837AA0 initializes mfc6_record_init with the personal data viewing duration, or native unlimited duration -1. Negative duration passes through sub_10AA5370 to /system/disp_cnt. The recom AFP sprite 147 stops and hides its timer with a negative value; sprite 131 handles manual exit and tabs separately. The matching wrapper sub_1084C850 and its delayed clock are outside this caller.",
+    "init_export": "?mfc6_record_init@@YAXPAX0HE@Z",
+    "init_rva": 11158672,
+    "init_prefix": "558BEC81EC300600",
+    "after_game_return_rva": 8616828,
+    "after_game_call_file_offset": 8613751,
+    "after_game_call_bytes": "E814C92600"
+  },
+  "policy": {
+    "minimum_duration_seconds": 10,
+    "freeze_remaining_seconds": "duration-3, preserving the native initial countdown"
+  }
+}

@@ -1,0 +1,7 @@
+/build/
+/dist/*
+!/dist/2025082501/
+/.vs/
+__pycache__/
+CMakeUserPresets.json
+*.user
