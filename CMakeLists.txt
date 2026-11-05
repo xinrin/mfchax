@@ -17,7 +17,7 @@ add_library(minhook STATIC
     third_party/minhook/src/hde/hde32.c)
 target_include_directories(minhook PUBLIC third_party/minhook/include)
 
-add_library(mfchax SHARED src/mfchax.cpp src/timers.cpp src/tiles.cpp src/tiles_art.cpp)
+add_library(mfchax SHARED src/mfchax.cpp src/timers.cpp src/tiles.cpp src/tiles_art.cpp src/network.cpp)
 target_compile_features(mfchax PRIVATE cxx_std_20)
 target_link_libraries(mfchax PRIVATE minhook)
 set_target_properties(mfchax PROPERTIES PREFIX "")
@@ -45,6 +45,10 @@ if(BUILD_TESTING)
     add_executable(timer_policy_test tests/timer_policy.cpp)
     target_compile_features(timer_policy_test PRIVATE cxx_std_17)
     add_test(NAME timer_policy COMMAND timer_policy_test)
+
+    add_executable(network_patch_test tests/network_patch.cpp src/network.cpp)
+    target_compile_features(network_patch_test PRIVATE cxx_std_20)
+    add_test(NAME home_lan_patch COMMAND network_patch_test)
 
     add_executable(load_hook_test tests/load_hook.cpp)
     add_library(load_hook_fixture SHARED tests/load_fixture.cpp)

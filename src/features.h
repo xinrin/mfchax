@@ -8,3 +8,4 @@
 void Log(const char* message);
 bool InstallTimers(HMODULE game);
 bool InstallTileIndices(HMODULE game);
+bool InstallHomeLAN(HMODULE game);

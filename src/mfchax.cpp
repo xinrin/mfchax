@@ -35,9 +35,10 @@ bool SupportedBuild(HMODULE game) {
            nt->OptionalHeader.SizeOfImage == build::kImageSize;
 }
 
-bool ReadSwitch(const wchar_t* key, const wchar_t* path, const char* invalid) {
+bool ReadSwitch(const wchar_t* key, const wchar_t* path, const char* invalid,
+                bool enabled_by_default = false) {
     wchar_t value[16]{};
-    const auto size = GetPrivateProfileStringW(L"Patches", key, L"0", value,
+    const auto size = GetPrivateProfileStringW(L"Patches", key, enabled_by_default ? L"1" : L"0", value,
                                               static_cast<DWORD>(std::size(value)), path);
     if (size == 1 && value[0] == L'1') {
         return true;
@@ -78,7 +79,8 @@ DWORD WINAPI Initialize(void*) {
     }
     const bool timers = ReadSwitch(L"FreezeTimer", ini, "FreezeTimer must be 0 or 1; disabled.");
     const bool tiles = ReadSwitch(L"TileIndices", ini, "TileIndices must be 0 or 1; disabled.");
-    if (!timers && !tiles) {
+    const bool home_lan = ReadSwitch(L"AllowHomeLAN", ini, "AllowHomeLAN must be 0 or 1; disabled.", true);
+    if (!timers && !tiles && !home_lan) {
         Log("All patches are disabled.");
         return 0;
     }
@@ -86,6 +88,12 @@ DWORD WINAPI Initialize(void*) {
     const HMODULE game = GetModuleHandleW(L"system.dll");
     if (!game || !SupportedBuild(game)) {
         Log("Load system.dll from KK9 2025082501 before mfchax.dll. Startup stopped with no patches installed.");
+        return 0;
+    }
+    if (home_lan && !InstallHomeLAN(game)) {
+        Log("AllowHomeLAN could not be installed.");
+    }
+    if (!timers && !tiles) {
         return 0;
     }
     if (MH_Initialize() != MH_OK) {

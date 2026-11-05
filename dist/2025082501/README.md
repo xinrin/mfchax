@@ -10,16 +10,18 @@ patches in memory.
    game process after `system.dll` loads and before the game starts. Startup
    messages begin with `[mfchax]`.
 
-The supplied `mfchax.ini` enables both patches.
+The supplied `mfchax.ini` enables `FreezeTimer`, `TileIndices`, and
+`AllowHomeLAN` by default.
 
 ```ini
 [Patches]
 FreezeTimer=1
 TileIndices=1
+AllowHomeLAN=1
 ```
 
-Set either option to `0` to disable it. The hook reads the INI at startup, so
-restart the game after changing a setting.
+Set an option to `1` to enable it or `0` to disable it. The hook reads the
+INI at startup, so restart the game after changing a setting.
 
 `FreezeTimer` covers verified menu timers, including card, name, PIN, region,
 and the Standard/Premium PASELI entry screen. These countdowns can run for
@@ -35,6 +37,20 @@ transitions, network waits, matchmaking, and gameplay clocks run normally.
 26 tile atlases from this build, including the standard sets, the Party set,
 and 19 custom designs. Labels rotate with the tile faces. Tile backs and
 unrecognized atlases keep their original artwork.
+
+`AllowHomeLAN` accepts `192.168.*.*` addresses in the game's initial NIC
+validation. It is enabled by default to prevent error **5-2000-0000** at
+**CHECKING NETWORK** on otherwise working home LANs. An existing INI file
+without this key also defaults to enabled; an explicit `AllowHomeLAN=0`
+disables the patch. Restart the game after changing the setting.
+
+The patch removes only the `192.168` prefix rejection from the in-memory
+table. Checks for `0.0` and `169.254`, real IP addresses, DNS, and later
+connectivity checks remain active. It validates the expected table before
+writing and also accepts the equivalent SpiceTools patch if already active.
+Adapter selection is separate: ensure the game uses the intended interface
+if ZeroTier, VirtualBox, or a VPN is installed. Set `AllowHomeLAN=0` to
+restore the original prefix validation.
 
 ## Build
 
