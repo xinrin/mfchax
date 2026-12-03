@@ -1,6 +1,9 @@
 /build/
 /dist/*
-!/dist/2025082501/
+!/dist/mfchax.dll
+!/dist/mfchax.ini
+!/dist/README.md
+/mfchax.zip
 /.vs/
 __pycache__/
 CMakeUserPresets.json

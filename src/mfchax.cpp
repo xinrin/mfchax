@@ -6,33 +6,45 @@
 #include <cstdio>
 #include <cwchar>
 #include <iterator>
-
-#include "timers/generated_config.h"
+#include <optional>
 
 namespace {
 
-bool SupportedBuild(HMODULE game) {
-    namespace build = mfc_menu_timers::config;
+std::optional<GameBuild> DetectBuild(HMODULE game) {
     MODULEINFO image{};
-    if (!K32GetModuleInformation(GetCurrentProcess(), game, &image, sizeof(image)) ||
-        image.SizeOfImage != build::kImageSize) {
-        return false;
+    if (!game || !K32GetModuleInformation(GetCurrentProcess(), game, &image, sizeof(image)) ||
+        image.SizeOfImage < sizeof(IMAGE_DOS_HEADER) + sizeof(IMAGE_NT_HEADERS32)) {
+        return std::nullopt;
     }
     const auto* base = reinterpret_cast<const unsigned char*>(game);
     const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(base);
     if (dos->e_magic != IMAGE_DOS_SIGNATURE ||
         dos->e_lfanew < static_cast<LONG>(sizeof(IMAGE_DOS_HEADER)) ||
         static_cast<DWORD>(dos->e_lfanew) > image.SizeOfImage - sizeof(IMAGE_NT_HEADERS32)) {
-        return false;
+        return std::nullopt;
     }
     const auto* nt = reinterpret_cast<const IMAGE_NT_HEADERS32*>(base + dos->e_lfanew);
-    return nt->Signature == IMAGE_NT_SIGNATURE &&
-           nt->FileHeader.Machine == IMAGE_FILE_MACHINE_I386 &&
-           nt->FileHeader.SizeOfOptionalHeader == sizeof(IMAGE_OPTIONAL_HEADER32) &&
-           nt->FileHeader.TimeDateStamp == build::kTimeDateStamp &&
-           nt->OptionalHeader.Magic == IMAGE_NT_OPTIONAL_HDR32_MAGIC &&
-           nt->OptionalHeader.AddressOfEntryPoint == build::kEntryPoint &&
-           nt->OptionalHeader.SizeOfImage == build::kImageSize;
+    if (nt->Signature != IMAGE_NT_SIGNATURE || nt->FileHeader.Machine != IMAGE_FILE_MACHINE_I386 ||
+        nt->FileHeader.SizeOfOptionalHeader != sizeof(IMAGE_OPTIONAL_HEADER32) ||
+        nt->OptionalHeader.Magic != IMAGE_NT_OPTIONAL_HDR32_MAGIC ||
+        nt->OptionalHeader.SizeOfImage != image.SizeOfImage) {
+        return std::nullopt;
+    }
+    struct Identity {
+        GameBuild build;
+        DWORD timestamp, entry_point, image_size;
+    };
+    constexpr Identity supported[] = {
+        {GameBuild::KK9_2025082500, 0x68A42955, 0x00BCF4FF, 0x042D7000},
+        {GameBuild::KK9_2025082501, 0x68A54B35, 0x00BCF3CF, 0x0426D000},
+    };
+    for (const auto& id : supported) {
+        if (nt->FileHeader.TimeDateStamp == id.timestamp &&
+            nt->OptionalHeader.AddressOfEntryPoint == id.entry_point && image.SizeOfImage == id.image_size) {
+            return id.build;
+        }
+    }
+    return std::nullopt;
 }
 
 bool ReadSwitch(const wchar_t* key, const wchar_t* path, const char* invalid,
@@ -86,11 +98,13 @@ DWORD WINAPI Initialize(void*) {
     }
 
     const HMODULE game = GetModuleHandleW(L"system.dll");
-    if (!game || !SupportedBuild(game)) {
-        Log("Load system.dll from KK9 2025082501 before mfchax.dll. Startup stopped with no patches installed.");
+    const auto build = DetectBuild(game);
+    if (!build) {
+        Log("Expected KK9 2025082500 or 2025082501 system.dll; no patches installed.");
         return 0;
     }
-    if (home_lan && !InstallHomeLAN(game)) {
+    Log(*build == GameBuild::KK9_2025082500 ? "Detected KK9 2025082500." : "Detected KK9 2025082501.");
+    if (home_lan && !InstallHomeLAN(game, *build)) {
         Log("AllowHomeLAN could not be installed.");
     }
     if (!timers && !tiles) {
@@ -100,10 +114,10 @@ DWORD WINAPI Initialize(void*) {
         Log("Could not initialize MinHook.");
         return 0;
     }
-    if (timers && !InstallTimers(game)) {
+    if (timers && !InstallTimers(game, *build)) {
         Log("FreezeTimer could not be installed.");
     }
-    if (tiles && !InstallTileIndices(game)) {
+    if (tiles && !InstallTileIndices(game, *build)) {
         Log("TileIndices could not be installed.");
     }
     return 0;

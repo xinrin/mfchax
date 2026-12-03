@@ -47,8 +47,9 @@ inline unsigned char DispatchCountdown(std::uint32_t started, std::uint32_t dura
 
 inline unsigned char DispatchGutilCountdown(std::uint32_t started, std::uint32_t duration,
                                            std::uint32_t* remaining, Countdown original,
-                                           std::uintptr_t caller, std::uintptr_t module_base) {
-    if (caller == module_base + config::kPaseliEntryCaller) {
+                                           std::uintptr_t caller, std::uintptr_t module_base,
+                                           const config::TimerProfile& profile) {
+    if (caller == module_base + profile.paseli_entry_caller) {
         if (remaining == nullptr) {
             return original(started, duration, remaining);
         }
@@ -64,7 +65,7 @@ inline unsigned char DispatchGutilCountdown(std::uint32_t started, std::uint32_t
         }
     }
     return DispatchCountdown(started, duration, remaining, original, caller, module_base,
-                             config::kImageSize, config::kGutilCallers, config::kGutilCallerCount);
+                             profile.image_size, profile.gutil.callers, profile.gutil.caller_count);
 }
 
 inline unsigned char DispatchCountdownF32(std::uint32_t started, float duration, float* remaining,
@@ -87,8 +88,10 @@ inline std::uint8_t LobbyTimerStopValue(std::uint8_t stop, std::uintptr_t caller
 }
 
 inline int RecordViewDuration(int duration, std::uint8_t timed_overlay, std::uintptr_t caller,
-                              std::uintptr_t module_base) {
-    return timed_overlay == 0 && caller == module_base + config::kRecordAfterGameCaller ? -1 : duration;
+                              std::uintptr_t module_base, const config::TimerProfile& profile) {
+    return timed_overlay == 0 && IsAllowedCaller(caller, module_base, profile.image_size,
+                                                profile.record_init.callers, profile.record_init.caller_count)
+               ? -1 : duration;
 }
 
 } // namespace mfc_menu_timers

@@ -1,7 +1,11 @@
 # mfchax
 
-An x86 hook for **Mahjong Fight Club Extreme, KK9 2025082501**. The hook applies
-patches in memory.
+An x86 hook for **Mahjong Fight Club Series**.
+
+## Supported datecodes
+
+- KK9 `2025082500`
+- KK9 `2025082501`
 
 ## Usage
 
@@ -34,9 +38,9 @@ transitions, network waits, matchmaking, and gameplay clocks run normally.
 `TileIndices` adds a red label to the face of supported tiles. The labels use
 `1` through `9` for suited tiles, `5` for red fives, `E S W N` for winds, and
 `Wh`, `G`, and `R` for the white, green, and red dragons. The patch recognizes
-26 tile atlases from this build, including the standard sets, the Party set,
-and 19 custom designs. Labels rotate with the tile faces. Tile backs and
-unrecognized atlases keep their original artwork.
+the standard and OnlyHG tile faces, the Party set, and supported custom
+designs by their atlas fingerprints. Labels rotate with the tile faces.
+Tile backs and unrecognized atlases keep their original artwork.
 
 `AllowHomeLAN` accepts `192.168.*.*` addresses in the game's initial NIC
 validation. It is enabled by default to prevent error **5-2000-0000** at
@@ -47,7 +51,7 @@ disables the patch. Restart the game after changing the setting.
 The patch removes only the `192.168` prefix rejection from the in-memory
 table. Checks for `0.0` and `169.254`, real IP addresses, DNS, and later
 connectivity checks remain active. It validates the expected table before
-writing and also accepts the equivalent SpiceTools patch if already active.
+writing and also accepts an already patched table.
 Adapter selection is separate: ensure the game uses the intended interface
 if ZeroTier, VirtualBox, or a VPN is installed. Set `AllowHomeLAN=0` to
 restore the original prefix validation.
@@ -61,21 +65,35 @@ workload, and the Windows SDK. Run these commands from the repository root.
 cmake -S . -B build -G "Visual Studio 17 2022" -A Win32
 cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
-cmake --install build --config Release --prefix dist/2025082501
+cmake --install build --config Release --prefix dist
+Compress-Archive -Path dist/mfchax.dll, dist/mfchax.ini, dist/README.md -DestinationPath mfchax.zip -Force
 ```
 
-The install step places `mfchax.dll`, `mfchax.ini`, and `README.md` directly in
-`dist/2025082501`. MinHook is vendored under `third_party/minhook`, and the packaged README
-includes its license.
+The `dist` folder and `mfchax.zip` contain the same three files for both game builds. MinHook is vendored under `third_party/minhook`, and the
+packaged README includes its license.
 
-The reference `system.dll` has SHA-256
-`5b40ed08f233c92656ec519bf533d8be82423e3264a1f8c4ef959dfe2733bb88`.
+The supported `system.dll` files have the following SHA-256 hashes.
+
+| KK9 build | SHA-256 |
+| --- | --- |
+| 2025082500 | `18b5b515189e3919975461f2eae69eafda681275cc639da121c8a2ae96e262c5` |
+| 2025082501 | `5b40ed08f233c92656ec519bf533d8be82423e3264a1f8c4ef959dfe2733bb88` |
+
 The hook checks the PE headers, and each patch verifies the instructions it
 uses. Supporting a different game build requires checking its addresses and
 tile atlases.
 
-Run `python src/timers/generate_config.py` to regenerate the timer call list
-from the repository manifest. Run `python tools/generate_tile_data.py --help`
-for instructions on regenerating the atlas coordinates and hashes from a game
-installation and its extracted metadata. The generated headers are checked
-into the repository, so a regular build only needs the C++ toolchain.
+To include the original game modules in CTest, pass
+`-DMFCHAX_SYSTEM_DLL_2025082500=<path-to-system.dll>` and
+`-DMFCHAX_SYSTEM_DLL_2025082501=<path-to-system.dll>` to CMake at configure
+time. Each path enables an independent test. The test maps the game module
+and checks that all three patches install without starting the game.
+
+The generated headers are checked in. To regenerate the timer profiles from
+both manifests, run `python src/timers/generate_config.py`. To regenerate
+the tile coordinates and hashes, supply both installations' `data/tex`
+directories in the following order.
+
+```powershell
+python tools/generate_tile_data.py "<2025082501>/contents/data/tex" --additional-tex-dir "<2025082500>/contents/data/tex"
+```

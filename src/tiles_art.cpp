@@ -11,6 +11,7 @@ namespace {
 
 constexpr std::uint32_t kArgb1555 = 3;
 constexpr std::uint32_t kDxt5 = 8;
+constexpr std::uint32_t kBgra8888 = 1;
 using tile_data::TileMark;
 
 constexpr auto kCrcTable = [] {
@@ -117,6 +118,15 @@ void Paint1555(std::uint8_t* pixels, std::uint32_t width, const TileMark& mark,
     });
 }
 
+void Paint8888(std::uint8_t* pixels, std::uint32_t width, const TileMark& mark, Rgb red) {
+    GlyphPixels(mark, [&](int x, int y) {
+        auto* pixel = pixels + 4 * (y * width + x);
+        pixel[0] = static_cast<std::uint8_t>(red.b);
+        pixel[1] = static_cast<std::uint8_t>(red.g);
+        pixel[2] = static_cast<std::uint8_t>(red.r);
+    });
+}
+
 Rgb Unpack565(std::uint16_t word) {
     const auto r = (word >> 11) & 31;
     const auto g = (word >> 5) & 63;
@@ -148,6 +158,10 @@ std::array<Rgb, 4> ColorPalette(std::uint16_t first, std::uint16_t second) {
 }
 
 Rgb SampleColor(const std::uint8_t* pixels, const tile_data::Atlas& atlas, int x, int y) {
+    if (atlas.format == kBgra8888) {
+        const auto* pixel = pixels + 4 * (y * atlas.width + x);
+        return {pixel[2], pixel[1], pixel[0]};
+    }
     if (atlas.format == kArgb1555) {
         const auto word = Read16(pixels + 2 * (y * atlas.width + x));
         return {((word >> 10) & 31) * 8, ((word >> 5) & 31) * 8, (word & 31) * 8};
@@ -234,7 +248,8 @@ std::size_t TileAtlasSize(std::uint32_t format, std::uint32_t width, std::uint32
     });
     if (!known_shape)
         return 0;
-    return std::size_t{width} * height * (format == kArgb1555 ? 2 : 1);
+    const auto bytes_per_pixel = format == kBgra8888 ? 4 : (format == kArgb1555 ? 2 : 1);
+    return std::size_t{width} * height * bytes_per_pixel;
 }
 
 bool PaintTileLabels(std::span<std::uint8_t> pixels, std::uint32_t format,
@@ -252,6 +267,8 @@ bool PaintTileLabels(std::span<std::uint8_t> pixels, std::uint32_t format,
         for (const auto& mark : atlas.marks) {
             if (format == kDxt5)
                 PaintDxt5(pixels.data(), width, mark, red);
+            else if (format == kBgra8888)
+                Paint8888(pixels.data(), width, mark, tint);
             else
                 Paint1555(pixels.data(), width, mark, red);
         }

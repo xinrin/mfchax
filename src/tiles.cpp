@@ -25,14 +25,17 @@ using UploadTexture = std::uint32_t(__cdecl*)(void*, std::uint32_t, std::uint32_
 
 constexpr char kUploadExport[] = "?pcg_create_from_memory@@YAIPAXW4e_pcg_srcfmt@@II@Z";
 constexpr std::uintptr_t kUploadRva = 0x468310;
-constexpr std::uintptr_t kAtlasCallRva = 0x471ae4;
-constexpr std::uintptr_t kAtlasReturnRva = kAtlasCallRva + 5;
 constexpr std::size_t kTdxtHeaderSize = 0x40;
 constexpr std::size_t kTdxtLengthOffset = 0x0c;
 constexpr std::uint8_t kUploadPrefix[] = {
     0x55, 0x8b, 0xec, 0x8b, 0x45, 0x14, 0x50, 0x8b, 0x4d, 0x10, 0x51, 0x8b, 0x55, 0x0c,
 };
-constexpr std::uint8_t kAtlasCall[] = {0xe8, 0x27, 0x68, 0xff, 0xff, 0x83, 0xc4, 0x10};
+// Both TXP2 loaders pass height, width, format, and TDXT payload + 0x40.
+constexpr std::uint8_t kAtlasArguments[] = {
+    0x8b, 0x55, 0xec, 0x0f, 0xbf, 0x42, 0x12, 0x50, 0x8b, 0x4d, 0xec, 0x0f, 0xbf,
+    0x51, 0x10, 0x52, 0x8b, 0x45, 0xe0, 0x50, 0x8b, 0x4d, 0xec, 0x83, 0xc1, 0x40, 0x51,
+};
+constexpr std::uint8_t kStackCleanup[] = {0x83, 0xc4, 0x10};
 
 std::uintptr_t atlas_return_address = 0;
 UploadTexture original_upload = nullptr;
@@ -80,18 +83,38 @@ MFC_NOINLINE std::uint32_t __cdecl UploadWithTileIndices(
 
 } // namespace
 
-bool InstallTileIndices(HMODULE game) {
+bool InstallTileIndices(HMODULE game, GameBuild build) {
+    std::uintptr_t atlas_call_rva = 0;
+    switch (build) {
+    case GameBuild::KK9_2025082500:
+        atlas_call_rva = 0x471b04;
+        break;
+    case GameBuild::KK9_2025082501:
+        atlas_call_rva = 0x471ae4;
+        break;
+    default:
+        return false;
+    }
     const auto base = reinterpret_cast<std::uintptr_t>(game);
     auto* target = reinterpret_cast<void*>(base + kUploadRva);
-    if (!game || reinterpret_cast<void*>(GetProcAddress(game, kUploadExport)) != target ||
+    const auto* call = reinterpret_cast<const std::uint8_t*>(base + atlas_call_rva);
+    std::int32_t relative = 0;
+    if (!game) {
+        return false;
+    }
+    std::memcpy(&relative, call + 1, sizeof(relative));
+    if (reinterpret_cast<void*>(GetProcAddress(game, kUploadExport)) != target ||
         std::memcmp(target, kUploadPrefix, sizeof(kUploadPrefix)) != 0 ||
-        std::memcmp(reinterpret_cast<const void*>(base + kAtlasCallRva), kAtlasCall,
-                    sizeof(kAtlasCall)) != 0) {
+        std::memcmp(call - sizeof(kAtlasArguments), kAtlasArguments,
+                    sizeof(kAtlasArguments)) != 0 ||
+        call[0] != 0xe8 ||
+        static_cast<std::int64_t>(atlas_call_rva) + 5 + relative != kUploadRva ||
+        std::memcmp(call + 5, kStackCleanup, sizeof(kStackCleanup)) != 0) {
         Log("TileIndices: the texture upload or atlas call site did not match.");
         return false;
     }
 
-    atlas_return_address = base + kAtlasReturnRva;
+    atlas_return_address = base + atlas_call_rva + 5;
     void* trampoline = nullptr;
     if (MH_CreateHook(target, reinterpret_cast<void*>(&UploadWithTileIndices), &trampoline) != MH_OK) {
         return false;

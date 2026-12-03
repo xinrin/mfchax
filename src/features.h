@@ -4,8 +4,9 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>
+#include "build.h"
 
 void Log(const char* message);
-bool InstallTimers(HMODULE game);
-bool InstallTileIndices(HMODULE game);
-bool InstallHomeLAN(HMODULE game);
+bool InstallTimers(HMODULE game, GameBuild build);
+bool InstallTileIndices(HMODULE game, GameBuild build);
+bool InstallHomeLAN(HMODULE game, GameBuild build);

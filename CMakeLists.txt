@@ -60,4 +60,20 @@ if(BUILD_TESTING)
             "-DFIXTURE=$<TARGET_FILE:load_hook_fixture>"
             "-DROOT=${CMAKE_CURRENT_BINARY_DIR}/startup-test"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/startup.cmake")
+
+    foreach(datecode IN ITEMS 2025082500 2025082501)
+        set(module_var "MFCHAX_SYSTEM_DLL_${datecode}")
+        set(${module_var} "" CACHE FILEPATH "Optional original KK9 ${datecode} system.dll for compatibility tests")
+        if(${module_var})
+            add_test(NAME compatibility_${datecode}
+                COMMAND "${CMAKE_COMMAND}"
+                    "-DHOOK=$<TARGET_FILE:mfchax>"
+                    "-DLOADER=$<TARGET_FILE:load_hook_test>"
+                    "-DGAME=${${module_var}}"
+                    "-DDATECODE=${datecode}"
+                    "-DINI=${CMAKE_CURRENT_SOURCE_DIR}/mfchax.ini"
+                    "-DROOT=${CMAKE_CURRENT_BINARY_DIR}/compat-${datecode}-$<CONFIG>"
+                    -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/compatibility.cmake")
+        endif()
+    endforeach()
 endif()

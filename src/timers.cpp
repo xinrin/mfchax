@@ -24,6 +24,7 @@ using SetLobbyTimerStop = void(__cdecl*)(void*, std::uint8_t);
 using RecordInit = void(__cdecl*)(void*, void*, int, std::uint8_t);
 
 std::uintptr_t module_base = 0;
+const config::TimerProfile* active_profile = nullptr;
 Countdown original_gutil = nullptr;
 Countdown original_ic_card = nullptr;
 CountdownF32 original_gutil_f32 = nullptr;
@@ -33,21 +34,23 @@ RecordInit original_record_init = nullptr;
 MFC_NOINLINE unsigned char __cdecl GutilCountdown(
     std::uint32_t started, std::uint32_t duration, std::uint32_t* remaining) {
     const auto caller = reinterpret_cast<std::uintptr_t>(MFC_RETURN_ADDRESS());
-    return DispatchGutilCountdown(started, duration, remaining, original_gutil, caller, module_base);
+    return DispatchGutilCountdown(started, duration, remaining, original_gutil, caller, module_base, *active_profile);
 }
 
 MFC_NOINLINE unsigned char __cdecl IcCardCountdown(
     std::uint32_t started, std::uint32_t duration, std::uint32_t* remaining) {
     const auto caller = reinterpret_cast<std::uintptr_t>(MFC_RETURN_ADDRESS());
     return DispatchCountdown(started, duration, remaining, original_ic_card, caller, module_base,
-                             config::kImageSize, config::kIcCardCallers, config::kIcCardCallerCount);
+                             active_profile->image_size, active_profile->ic_card.callers,
+                             active_profile->ic_card.caller_count);
 }
 
 MFC_NOINLINE unsigned char __cdecl GutilCountdownF32(
     std::uint32_t started, float duration, float* remaining) {
     const auto caller = reinterpret_cast<std::uintptr_t>(MFC_RETURN_ADDRESS());
     return DispatchCountdownF32(started, duration, remaining, original_gutil_f32, caller, module_base,
-                                config::kImageSize, config::kGutilF32Callers, config::kGutilF32CallerCount);
+                                active_profile->image_size, active_profile->gutil_f32.callers,
+                                active_profile->gutil_f32.caller_count);
 }
 
 MFC_NOINLINE void __cdecl LobbyTimerStop(void* lobby, std::uint8_t stop) {
@@ -57,30 +60,30 @@ MFC_NOINLINE void __cdecl LobbyTimerStop(void* lobby, std::uint8_t stop) {
 
 MFC_NOINLINE void __cdecl RecordViewerInit(void* work, void* buffer, int duration, std::uint8_t timed_overlay) {
     const auto caller = reinterpret_cast<std::uintptr_t>(MFC_RETURN_ADDRESS());
-    original_record_init(work, buffer, RecordViewDuration(duration, timed_overlay, caller, module_base), timed_overlay);
+    original_record_init(work, buffer, RecordViewDuration(duration, timed_overlay, caller, module_base,
+                                                          *active_profile), timed_overlay);
 }
 
-template <std::size_t N, std::size_t Count>
-bool VerifyExportedCalls(HMODULE game, const char* symbol, std::uint32_t target_rva,
-                         const std::uint8_t (&prefix)[N], const std::uint32_t (&callers)[Count]) {
+bool VerifyExportedCalls(HMODULE game, const config::ExportedTimer& timer, std::uint32_t image_size) {
     const auto base = reinterpret_cast<std::uintptr_t>(game);
-    if (target_rva >= config::kImageSize || N > config::kImageSize - target_rva) {
+    if (timer.rva >= image_size || sizeof(timer.prefix) > image_size - timer.rva) {
         return false;
     }
-    const auto target = base + target_rva;
-    if (reinterpret_cast<std::uintptr_t>(GetProcAddress(game, symbol)) != target ||
-        std::memcmp(reinterpret_cast<const void*>(target), prefix, N) != 0) {
+    const auto target = base + timer.rva;
+    if (reinterpret_cast<std::uintptr_t>(GetProcAddress(game, timer.symbol)) != target ||
+        std::memcmp(reinterpret_cast<const void*>(target), timer.prefix, sizeof(timer.prefix)) != 0) {
         return false;
     }
 
-    for (const auto rva : callers) {
-        if (rva < 5 || rva >= config::kImageSize) {
+    for (std::size_t i = 0; i < timer.caller_count; ++i) {
+        const auto rva = timer.callers[i];
+        if (rva < 5 || rva >= image_size) {
             return false;
         }
         const auto* call = reinterpret_cast<const std::uint8_t*>(base + rva - 5);
         std::int32_t relative = 0;
         std::memcpy(&relative, call + 1, sizeof(relative));
-        if (call[0] != 0xE8 || static_cast<std::int64_t>(rva) + relative != target_rva) {
+        if (call[0] != 0xE8 || static_cast<std::int64_t>(rva) + relative != timer.rva) {
             return false;
         }
     }
@@ -94,28 +97,24 @@ struct TimerHook {
 };
 }  // namespace
 
-bool InstallTimers(HMODULE game) {
-    if (!game ||
-        !VerifyExportedCalls(game, config::kGutilExport, config::kGutilRva,
-                             config::kGutilPrefix, config::kGutilCallers) ||
-        !VerifyExportedCalls(game, config::kIcCardExport, config::kIcCardRva,
-                             config::kIcCardPrefix, config::kIcCardCallers) ||
-        !VerifyExportedCalls(game, config::kGutilF32Export, config::kGutilF32Rva,
-                             config::kGutilF32Prefix, config::kGutilF32Callers)) {
+bool InstallTimers(HMODULE game, GameBuild build) {
+    const auto* profile = config::ProfileForBuild(build);
+    if (!game || !profile ||
+        !VerifyExportedCalls(game, profile->gutil, profile->image_size) ||
+        !VerifyExportedCalls(game, profile->ic_card, profile->image_size) ||
+        !VerifyExportedCalls(game, profile->gutil_f32, profile->image_size)) {
         Log("FreezeTimer: countdown function or caller bytes do not match.");
         return false;
     }
 
-    constexpr std::uint32_t record_callers[] = {config::kRecordAfterGameCaller};
-    if (!VerifyExportedCalls(game, config::kRecordInitExport, config::kRecordInitRva,
-                             config::kRecordInitPrefix, record_callers)) {
+    if (!VerifyExportedCalls(game, profile->record_init, profile->image_size)) {
         Log("FreezeTimer: record viewer initializer or caller bytes do not match.");
         return false;
     }
 
     module_base = reinterpret_cast<std::uintptr_t>(game);
     const auto* paseli_arguments = reinterpret_cast<const void*>(
-        module_base + config::kPaseliEntryCaller - 5 - sizeof(config::kPaseliEntryArguments));
+        module_base + profile->paseli_entry_caller - 5 - sizeof(config::kPaseliEntryArguments));
     if (std::memcmp(paseli_arguments, config::kPaseliEntryArguments, sizeof(config::kPaseliEntryArguments)) != 0) {
         Log("FreezeTimer: PASELI entry call arguments do not match.");
         return false;
@@ -128,16 +127,17 @@ bool InstallTimers(HMODULE game) {
         Log("FreezeTimer: AFP lobby timer setter or caller bytes do not match.");
         return false;
     }
+    active_profile = profile;
     const TimerHook hooks[] = {
-        {reinterpret_cast<void*>(module_base + config::kGutilRva),
+        {reinterpret_cast<void*>(module_base + profile->gutil.rva),
          reinterpret_cast<void*>(&GutilCountdown), reinterpret_cast<void**>(&original_gutil)},
-        {reinterpret_cast<void*>(module_base + config::kIcCardRva),
+        {reinterpret_cast<void*>(module_base + profile->ic_card.rva),
          reinterpret_cast<void*>(&IcCardCountdown), reinterpret_cast<void**>(&original_ic_card)},
-        {reinterpret_cast<void*>(module_base + config::kGutilF32Rva),
+        {reinterpret_cast<void*>(module_base + profile->gutil_f32.rva),
          reinterpret_cast<void*>(&GutilCountdownF32), reinterpret_cast<void**>(&original_gutil_f32)},
         {reinterpret_cast<void*>(module_base + config::kLobbyTimerSetterRva),
          reinterpret_cast<void*>(&LobbyTimerStop), reinterpret_cast<void**>(&original_lobby_timer_stop)},
-        {reinterpret_cast<void*>(module_base + config::kRecordInitRva),
+        {reinterpret_cast<void*>(module_base + profile->record_init.rva),
          reinterpret_cast<void*>(&RecordViewerInit), reinterpret_cast<void**>(&original_record_init)},
     };
     constexpr std::size_t hook_count = sizeof(hooks) / sizeof(hooks[0]);
@@ -158,7 +158,7 @@ bool InstallTimers(HMODULE game) {
     if (queued == hook_count && MH_ApplyQueued() == MH_OK) {
         char message[64];
         std::snprintf(message, sizeof(message), "FreezeTimer: %zu verified menu call sites.",
-                      config::kGutilCallerCount + config::kIcCardCallerCount + config::kGutilF32CallerCount + 2);
+                      profile->site_count);
         Log(message);
         return true;
     }

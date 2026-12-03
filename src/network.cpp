@@ -3,6 +3,32 @@
 
 #include <cstring>
 
+namespace {
+
+bool VerifyNicPrefixReader(HMODULE game, const mfchax::HomeLanBuild& build) {
+    constexpr std::uint8_t kNicPrefix[] = {0x55, 0x8b, 0xec, 0x81, 0xec, 0x48, 0x03, 0x00, 0x00};
+    constexpr std::uint8_t kPairCount[] = {0x83, 0x7d, 0xe4, 0x03};
+    constexpr std::uint8_t kFirstLoad[] = {0x0f, 0xb6, 0x84, 0x50};
+    constexpr std::uint8_t kSecondLoad[] = {0x0f, 0xb6, 0x94, 0x42};
+    const auto base = reinterpret_cast<std::uintptr_t>(game);
+    const auto* nic = reinterpret_cast<const std::uint8_t*>(base + build.nic_init_rva);
+    if (GetProcAddress(game, "?nic_init@@YAEXZ") != reinterpret_cast<FARPROC>(nic) ||
+        std::memcmp(nic, kNicPrefix, sizeof(kNicPrefix)) != 0 ||
+        std::memcmp(nic + 0x139, kPairCount, sizeof(kPairCount)) != 0 ||
+        std::memcmp(nic + 0x162, kFirstLoad, sizeof(kFirstLoad)) != 0 ||
+        std::memcmp(nic + 0x191, kSecondLoad, sizeof(kSecondLoad)) != 0) {
+        return false;
+    }
+    std::uint32_t first_table = 0;
+    std::uint32_t second_table = 0;
+    std::memcpy(&first_table, nic + 0x166, sizeof(first_table));
+    std::memcpy(&second_table, nic + 0x195, sizeof(second_table));
+    // These indexed absolute operands have already received the PE base relocation.
+    return first_table == base + build.prefix_table_rva && second_table == first_table;
+}
+
+} // namespace
+
 namespace mfchax {
 
 HomeLanPatchResult PatchHomeLanPrefixes(void* table, std::size_t size) {
@@ -43,10 +69,15 @@ HomeLanPatchResult PatchHomeLanPrefixes(void* table, std::size_t size) {
 
 } // namespace mfchax
 
-bool InstallHomeLAN(HMODULE game) {
+bool InstallHomeLAN(HMODULE game, GameBuild build) {
     // The caller has already validated the complete PE identity and image size.
+    const auto* config = mfchax::HomeLanConfig(build);
+    if (!game || !config || !VerifyNicPrefixReader(game, *config)) {
+        Log("AllowHomeLAN: the NIC prefix reader did not match; no patch applied.");
+        return false;
+    }
     auto* table = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(game) +
-                                        mfchax::kHomeLanPrefixTableRva);
+                                        config->prefix_table_rva);
     switch (mfchax::PatchHomeLanPrefixes(table, mfchax::kHomeLanPrefixTableSize)) {
     case mfchax::HomeLanPatchResult::Applied:
         Log("AllowHomeLAN: 192.168 networks accepted by the startup NIC check.");
